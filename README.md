@@ -75,10 +75,10 @@ Flashing red areas are about to be hit. Sans' hits add KARMA, which drains HP ov
 | Dogamy & Dogaressa | Undertale – Snowdin | axes swinging into a heart, rings of hearts half cyan; Roll Around → Re-sniff → Pet; Stick |
 | Greater Dog | Undertale – Snowdin | spear flickering cyan/white, little dog that barks when you move; Beckon → Pet → Play → Pet → Pet, or Ignore ×4; Stick |
 | Papyrus | Undertale – Snowdin | red warm-up, then permanent blue SOUL, the blue attack, six scripted bone sequences, the "absolutely normal attack" (dog, COOL DUDE, skateboard), spares you after it, captures instead of killing |
-| Shyren | Undertale – Waterfall | music notes that speed up with every Hum; Hum to spare (5 Hums end it) |
+| Shyren | Undertale – Waterfall | music notes, chords with one gap, wavy echoes from both sides - all speed up with every Hum; Hum to spare (5 Hums end it) |
 | Mad Dummy | Undertale – Waterfall | immune to FIGHT; dodged scribbles hit it, dummy lines, robot rockets, knife, Napstablook's rain |
 | Undyne | Undertale – Waterfall | green SOUL shield vs. 4-way spears incl. reversing yellow spears, rising spears, spear volleys, speeds up every turn, Plead/Challenge, flee once the red phase starts |
-| Royal Guards | Undertale – Hotland | team attacks from top and bottom; Clean Armor ×5, Whisper, spare |
+| Royal Guards | Undertale – Hotland | team attacks from top and bottom, crossfire rows with a gap, RG 02's armor crashing down where you stand; Clean Armor ×5, Whisper, spare |
 | Muffet | Undertale – Hotland | purple SOUL on strings, spiders, boomerang croissants, bouncing donuts, three pet attacks with scrolling strings; Pay/Struggle; Spider Donut or enough turns to be let go |
 | Mettaton EX | Undertale – CORE | RATINGS show, yellow SOUL shooting up, leg kicks, bombs with plus explosions vs. blocks, disco lasers, mini Mettatons, shoot his heart and legs off, lightning; 10000 ratings ends the show |
 | Asgore | Undertale – Finale | MERCY destroyed, cyan/orange trident sweeps telegraphed by eye flashes, fire helix, fire clouds, spiralling rings, hand chasers, corner rings; lethal hits leave 1 HP |
@@ -89,7 +89,7 @@ Flashing red areas are about to be hit. Sans' hits add KARMA, which drains HP ov
 | Undyne the Undying | Undertale – Genocide | faster green spears with more reversals, rotating spear rings, spear barrages, rising spears; keeps fighting at 0 HP with slowing spears, then melts |
 | Sans | Undertale – Genocide | KARMA, opening attack, bone lines from both sides, cyan bones, three platform sections, beam cannons, gravity slams, false mercy trap, bones across the command buttons in the second half, final barrage, the special attack: push the board onto FIGHT once he dozes off |
 | So Sorry | Undertale – optional | cyan/orange tail swings, crumpled paper, Doodlebogs; ends after 10 peaceful turns or 11 hits |
-| Glyde | Undertale – optional | star waves and exploding "COOL" stars; Applaud ×2 then Nothing ×3 |
+| Glyde | Undertale – optional | star waves, exploding "COOL" stars, a weaving fly-by stream with aimed shots, an encore of bursting stars; Applaud ×2 then Nothing ×3 |
 | Mad Mew Mew | Undertale – optional (Switch) | split SOUL (A/D + ←/→), half-coloured circles, cat bullets, plus-shaped board; immune until she calms down, Talk, then spare or attack |
 | Lancer | Deltarune – Chapter 1 | bike wheelie charges, bike passes throwing spades; Warning/Compliment; leaves after 4 turns |
 | K. Round | Deltarune – Chapter 1 | stomps on your position, star kicks, star stomps, falling stars; heals with almond milk; Bow / Deep Bow until the crown falls |

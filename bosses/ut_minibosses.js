@@ -68,6 +68,36 @@ const Shyren = registerBoss({
             update(b, dt) { b.x += b.vx * dt; b.y = b.baseY + Math.sin(b.life * 5) * 12; } });
         }, 0.2);
       }
+    },
+    {
+      // a chord: a column of notes with one gap, like notes stacked on a staff
+      name: 'Chorus',
+      duration: 6,
+      update(run) {
+        const hums = run.battle ? run.battle.flags.hums : run.level;
+        every(run, 'chord', Math.max(0.8, 1.3 - hums * 0.1), () => {
+          const gapH = 46;
+          const gapY = rand(arena.y + 6, arena.y + arena.h - 6 - gapH);
+          for (let y = arena.y + 8; y < arena.y + arena.h - 4; y += 16) {
+            if (y > gapY - 4 && y < gapY + gapH + 4) continue;
+            spawn({ kind: 'note', x: arena.x + arena.w + 10, y, vx: -(90 + hums * 15), r: 6, minLife: 1, maxLife: 5 });
+          }
+        }, 0.3);
+      }
+    },
+    {
+      // her humming echoes back: wavy notes from alternating sides
+      name: 'Echo',
+      duration: 6,
+      update(run) {
+        const hums = run.battle ? run.battle.flags.hums : run.level;
+        every(run, 'echo', Math.max(0.28, 0.6 - hums * 0.06), () => {
+          const left = run.data.left = !run.data.left;
+          const y = rand(arena.y + 22, arena.y + arena.h - 22);
+          spawn({ kind: 'note', x: left ? arena.x - 10 : arena.x + arena.w + 10, y, vx: (left ? 1 : -1) * (100 + hums * 20), r: 6, minLife: 1, maxLife: 4, baseY: y,
+            update(b, dt) { b.x += b.vx * dt; b.y = b.baseY + Math.sin(b.life * 4) * 18; } });
+        }, 0.2);
+      }
     }
   ]
 });
@@ -154,6 +184,39 @@ const RoyalGuards = registerBoss({
           const bottom = chance(0.5);
           spawn({ kind: 'star', x: rand(arena.x + 10, arena.x + arena.w - 10), y: bottom ? arena.y + arena.h + 10 : arena.y - 10, vy: bottom ? -140 : 140, r: 6, maxLife: 3, minLife: 0.5, color: '#ffffff' });
         }, 0.5);
+      }
+    },
+    {
+      // RG 01 and RG 02 fire from opposite sides: a column of stars with a gap to slip through
+      name: 'Crossfire',
+      duration: 6.5,
+      update(run) {
+        every(run, 'row', 1.0, () => {
+          const left = run.data.left = !run.data.left;
+          const rows = Math.floor((arena.h - 12) / 22);
+          const gap = randInt(0, rows - 2);
+          for (let i = 0; i < rows; i++) {
+            if (i === gap || i === gap + 1) continue;
+            const y = arena.y + 12 + i * 22;
+            spawn({ kind: 'star', x: left ? arena.x - 10 : arena.x + arena.w + 10, y, vx: left ? 130 : -130, r: 6, maxLife: 4, minLife: 0.5, color: '#ffffff' });
+          }
+        }, 0.3);
+      }
+    },
+    {
+      // RG 02's heavy armor comes crashing down where you stand (the column flashes first)
+      name: 'Armor drop',
+      duration: 6.5,
+      update(run) {
+        const armorOff = run.battle && run.battle.flags.cleans >= 5;
+        every(run, 'drop', armorOff ? 1.2 : 0.9, () => {
+          const w = 34;
+          const x = Math.max(arena.x, Math.min(arena.x + arena.w - w, state.player.x - w / 2));
+          warnZone(x, arena.y, w, arena.h, 0.6, 0.25);
+        }, 0.4);
+        every(run, 'bits', 0.55, () => {
+          spawn({ kind: 'normal', x: rand(arena.x + 10, arena.x + arena.w - 10), y: arena.y - 10, vy: 120, r: 6, maxLife: 3, minLife: 0.5 });
+        }, 0.6);
       }
     }
   ]
@@ -399,23 +462,55 @@ const Glyde = registerBoss({
           const y = rand(arena.y + 15, arena.y + arena.h - 15);
           for (let i = 0; i < 4; i++) spawn({ kind: 'star', x: arena.x + arena.w + 10 + i * 18, y: y + (i % 2 ? 10 : -10), vx: -170, r: 5, maxLife: 4, minLife: 1, color: '#ffffff' });
         }, 0.2);
-        every(run, 'big', 1.6, () => {
-          const p = pickPointAwayFromPlayer(70, 20);
-          spawn({
-            kind: 'star', x: p.x, y: p.y, r: 10, warn: 0.6, activeFor: 0, maxLife: 0.62, noCull: true, color: '#ffe14d',
-            update(b) {
-              if (b.life >= 0.6 && !b.burst) {
-                b.burst = true;
-                addPopup(pick(['COOL', 'RAD', 'SICK']), b.x, b.y, '#ffe14d');
-                spawnRing(b.x, b.y, 8, 130, 4, 'star', 0, { maxLife: 3, color: '#ffe14d' });
-              }
-            }
-          });
+        every(run, 'big', 1.6, () => glydeBigStar(8, 130), 0.8);
+      }
+    },
+    {
+      // Glyde swoops through the board: a stream of shots weaving up and down
+      name: 'Fly-by',
+      duration: 6,
+      update(run) {
+        every(run, 'stream', 0.11, () => {
+          // the stream never reaches the very top or bottom, so there is always room to wait
+          const y = arena.y + arena.h / 2 + Math.sin(run.t * 2.2) * (arena.h / 2 - 32);
+          spawn({ kind: 'star', x: arena.x + arena.w + 10, y, vx: -150, r: 5, maxLife: 4, minLife: 1, color: '#ffffff' });
+        }, 0.3);
+        // ...but single shots aimed at the SOUL keep it moving
+        every(run, 'aimed', 0.9, () => {
+          const x = arena.x + arena.w + 10;
+          const y = rand(arena.y + 10, arena.y + arena.h - 10);
+          spawn({ kind: 'star', x, y, ...aimAt(x, y, 160), r: 5, maxLife: 4, minLife: 1, color: '#ffe14d' });
         }, 0.8);
+      }
+    },
+    {
+      // the big finish: more stars bursting into "COOL"s at once
+      name: 'Encore',
+      duration: 6,
+      update(run) {
+        every(run, 'big', 1.3, () => {
+          glydeBigStar(6, 105);
+          glydeBigStar(6, 105);
+        }, 0.5);
       }
     }
   ]
 });
+
+// A big star that flashes, then bursts into a ring of smaller stars and a word of praise.
+function glydeBigStar(count, speed) {
+  const p = pickPointAwayFromPlayer(70, 20);
+  return spawn({
+    kind: 'star', x: p.x, y: p.y, r: 10, warn: 0.6, activeFor: 0, maxLife: 0.62, noCull: true, color: '#ffe14d',
+    update(b) {
+      if (b.life >= 0.6 && !b.burst) {
+        b.burst = true;
+        addPopup(pick(['COOL', 'RAD', 'SICK', 'WOW']), b.x, b.y, '#ffe14d');
+        spawnRing(b.x, b.y, count, speed, 4, 'star', rand(0, Math.PI), { maxLife: 3, color: '#ffe14d' });
+      }
+    }
+  });
+}
 
 function glydeLeaves(battle) {
   winBattle(battle, 'spared', '* Glyde got bored of you and left to look for praise elsewhere.\n* YOU WON!');
