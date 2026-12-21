@@ -225,6 +225,8 @@ function mttLeg(side, tipX, y, vy) {
     update(b, dt) {
       b.x += (endX - b.x) * Math.min(1, dt * 9);
       b.y += b.vy * dt;
+      // gone once it has passed the board, so it never slides over the command buttons
+      if (b.y - b.hh > arena.y + arena.h + 12) b.dead = true;
     }
   });
 }
@@ -499,13 +501,29 @@ Object.assign(MettatonEx, {
       f.history.push(f.ratings);
       if (f.history.length > 40) f.history.shift();
     }
-    const g = { x: 14, y: 26, w: 92, h: 46 };
+    // a framed panel like the show's on-screen graphic: big number, progress to 10000, history
+    const g = { x: 16, y: 46, w: 150, h: 40 };
     ctx.save();
-    ctx.font = TINY_FONT;
-    ctx.fillStyle = '#fff';
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
+    ctx.fillRect(8, 8, 166, 90);
+    ctx.strokeStyle = '#ff6be2';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(8, 8, 166, 90);
     ctx.textAlign = 'left';
-    ctx.fillText(`RATINGS ${f.ratings}`, g.x, g.y - 6);
-    ctx.strokeStyle = '#fff';
+    ctx.font = TINY_FONT;
+    ctx.fillStyle = '#ff6be2';
+    ctx.fillText('RATINGS', 16, 24);
+    ctx.font = SMALL_FONT;
+    ctx.fillStyle = f.ratings >= MTT_GOAL * 0.8 ? '#ffe14d' : '#fff';
+    ctx.textAlign = 'right';
+    ctx.fillText(`${f.ratings}`, 166, 25);
+    // progress towards the goal
+    ctx.fillStyle = '#3a103a';
+    ctx.fillRect(16, 31, 150, 6);
+    ctx.fillStyle = '#ff6be2';
+    ctx.fillRect(16, 31, 150 * f.ratings / MTT_GOAL, 6);
+    // the history line, with the goal at the top
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(g.x, g.y);
@@ -513,19 +531,64 @@ Object.assign(MettatonEx, {
     ctx.lineTo(g.x + g.w, g.y + g.h);
     ctx.stroke();
     ctx.strokeStyle = '#3bd16f';
+    ctx.setLineDash([4, 3]);
     ctx.beginPath();
-    ctx.moveTo(g.x, g.y + 4);
-    ctx.lineTo(g.x + g.w, g.y + 4);
+    ctx.moveTo(g.x, g.y + 2);
+    ctx.lineTo(g.x + g.w, g.y + 2);
     ctx.stroke();
+    ctx.setLineDash([]);
     ctx.strokeStyle = '#c04cff';
+    ctx.lineWidth = 2;
     ctx.beginPath();
     f.history.forEach((r, i) => {
       const px = g.x + (i / 39) * g.w;
-      const py = g.y + g.h - (r / MTT_GOAL) * (g.h - 4) + Math.sin(i * 2.7) * 2;
+      const py = g.y + g.h - (r / MTT_GOAL) * (g.h - 2) + Math.sin(i * 2.7) * 1.5;
       if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py);
     });
     ctx.stroke();
     ctx.restore();
+  },
+
+  // the show's stage: red curtains, sweeping spotlights and the stage floor
+  drawBackdrop() {
+    const t = state.clock;
+    ctx.save();
+    // spotlights from above, swinging slowly
+    for (const [x0, phase, color] of [[170, 0, 'rgba(255, 107, 226, 0.10)'], [550, 2.1, 'rgba(127, 212, 255, 0.10)']]) {
+      const tx = 360 + Math.sin(t * 0.7 + phase) * 140;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(x0 - 6, -10);
+      ctx.lineTo(x0 + 6, -10);
+      ctx.lineTo(tx + 70, 170);
+      ctx.lineTo(tx - 70, 170);
+      ctx.closePath();
+      ctx.fill();
+    }
+    // the stage floor under Mettaton
+    const floor = ctx.createLinearGradient(0, 150, 0, 182);
+    floor.addColorStop(0, '#2a1630');
+    floor.addColorStop(1, '#000');
+    ctx.fillStyle = floor;
+    ctx.fillRect(40, 152, 640, 30);
+    ctx.fillStyle = '#ff6be2';
+    ctx.fillRect(40, 152, 640, 2);
+    // curtains on both sides, with folds
+    for (const side of [0, 1]) {
+      const x = side ? VIEW_W - 44 : 0;
+      ctx.fillStyle = '#5a0a14';
+      ctx.fillRect(x, -20, 44, 210);
+      ctx.fillStyle = '#8a1424';
+      for (let i = 0; i < 4; i++) ctx.fillRect(x + 4 + i * 10 + Math.sin(t * 1.3 + i + side) * 1.5, -20, 4, 210);
+    }
+    // a row of marquee bulbs along the top, chasing
+    for (let i = 0; i < 15; i++) {
+      const on = (i + Math.floor(t * 6)) % 3 === 0;
+      ctx.fillStyle = on ? '#ffe14d' : '#4a3a10';
+      fillCircle(200 + i * 23, 6, 3);
+    }
+    ctx.restore();
+    return true;
   },
 
   drawArenaOverlay() {

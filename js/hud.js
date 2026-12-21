@@ -77,6 +77,11 @@ function drawUtStats() {
 
   ctx.save();
   ctx.font = SMALL_FONT;
+  // on a boss' own backdrop (Asriel's colours, Mettaton's stage) the stats get a dark plate
+  if (state.currentBoss.drawBackdrop) {
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
+    ctx.fillRect(32, y - 17, 440, 23);
+  }
   ctx.fillStyle = '#fff';
   ctx.fillText(stats.name, 40, y);
   ctx.fillText(`LV ${stats.lv}`, 130, y);
@@ -125,9 +130,11 @@ function drawCommandButtons(battle) {
     const selected = choosing && i === battle.command;
     const color = ut ? (selected ? UT_YELLOW : UT_ORANGE) : (selected ? '#ffd34d' : '#d17f1f');
 
-    ctx.globalAlpha = choosing || !battle ? 1 : 0.45;
+    // the button stays solid black even while dimmed, so busy backgrounds (Asriel) don't show through
+    ctx.globalAlpha = 1;
     ctx.fillStyle = selected && !ut ? '#2a1c00' : '#000';
     ctx.fillRect(x, b.y, b.w, b.h);
+    ctx.globalAlpha = choosing || !battle ? 1 : 0.45;
     ctx.strokeStyle = color;
     ctx.strokeRect(x + 1, b.y + 1, b.w - 2, b.h - 2);
 

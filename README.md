@@ -68,19 +68,19 @@ Flashing red areas are about to be hit. Sans' hits add KARMA, which drains HP ov
 
 | Boss | Game | Signature mechanics implemented |
 | --- | --- | --- |
-| Training Dummy | Undertale – Ruins | warm-up shots; Talk to spare |
+| Training Dummy | Undertale – Ruins | warm-up shots, a blue-and-orange lesson (announced sweeps); Talk to spare |
 | Napstablook | Undertale – Ruins | falling tears, slowing tears; Cheer three times for the "dapper blook" |
 | Toriel | Undertale – Ruins | fire waves, paw sweep with bouncing fire, fire helix, faltering fire that avoids you, can't kill you, spare her again and again |
-| Doggo | Undertale – Snowdin | cyan sword sweeps (stand still); survive, then Pet; Stick |
+| Doggo | Undertale – Snowdin | cyan sword sweeps (stand still), a squirrel dashing through your row right before a slash, a bouncing squeaky ball between sweeps; survive, then Pet; Stick |
 | Dogamy & Dogaressa | Undertale – Snowdin | axes swinging into a heart, rings of hearts half cyan; Roll Around → Re-sniff → Pet; Stick |
-| Greater Dog | Undertale – Snowdin | spear flickering cyan/white, little dog that barks when you move; Beckon → Pet → Play → Pet → Pet, or Ignore ×4; Stick |
+| Greater Dog | Undertale – Snowdin | spear flickering cyan/white, little dog that barks when you move, the dog leaping across in hops and arcs; Beckon → Pet → Play → Pet → Pet, or Ignore ×4; Stick |
 | Papyrus | Undertale – Snowdin | red warm-up, then permanent blue SOUL, the blue attack, six scripted bone sequences, the "absolutely normal attack" (dog, COOL DUDE, skateboard), spares you after it, captures instead of killing |
 | Shyren | Undertale – Waterfall | music notes, chords with one gap, wavy echoes from both sides - all speed up with every Hum; Hum to spare (5 Hums end it) |
 | Mad Dummy | Undertale – Waterfall | immune to FIGHT; dodged scribbles hit it, dummy lines, robot rockets, knife, Napstablook's rain |
 | Undyne | Undertale – Waterfall | green SOUL shield vs. 4-way spears incl. reversing yellow spears, rising spears, spear volleys, speeds up every turn, Plead/Challenge, flee once the red phase starts |
 | Royal Guards | Undertale – Hotland | team attacks from top and bottom, crossfire rows with a gap, RG 02's armor crashing down where you stand; Clean Armor ×5, Whisper, spare |
 | Muffet | Undertale – Hotland | purple SOUL on strings, spiders, boomerang croissants, bouncing donuts, three pet attacks with scrolling strings; Pay/Struggle; Spider Donut or enough turns to be let go |
-| Mettaton EX | Undertale – CORE | RATINGS show, yellow SOUL shooting up, leg kicks, bombs with plus explosions vs. blocks, disco lasers, mini Mettatons, shoot his heart and legs off, lightning; 10000 ratings ends the show |
+| Mettaton EX | Undertale – CORE | RATINGS show on a stage (curtains, spotlights, a ratings panel), yellow SOUL shooting up, leg kicks, bombs with plus explosions vs. blocks, disco lasers, mini Mettatons, shoot his heart and legs off, lightning; 10000 ratings ends the show |
 | Asgore | Undertale – Finale | MERCY destroyed, cyan/orange trident sweeps telegraphed by eye flashes, fire helix, fire clouds, spiralling rings, hand chasers, corner rings; lethal hits leave 1 HP |
 | Omega Flowey | Undertale – Finale | huge board, X-bullets, eye triplets, flamethrowers, friendliness pellets, vines, mouth beam, flytrap, bombs, finger guns, dentata snakes, FILE 2 reloads; six SOUL segments (knives, gloves, ballet shoes, books, frying pans, gun) – ACT turns them into healing; panic, then FIGHT or MERCY |
 | Asriel Dreemurr | Undertale – Finale | Star/Galacta Blazing, Shocker Breaker I/II, Chaos Saber/Slicer, Chaos Buster/Blaster, Hyper Goner vortex, "But it refused", STRUGGLE → SAVE the lost souls (their own attacks) → SAVE Asriel |
@@ -91,7 +91,7 @@ Flashing red areas are about to be hit. Sans' hits add KARMA, which drains HP ov
 | So Sorry | Undertale – optional | cyan/orange tail swings, crumpled paper, Doodlebogs; ends after 10 peaceful turns or 11 hits |
 | Glyde | Undertale – optional | star waves, exploding "COOL" stars, a weaving fly-by stream with aimed shots, an encore of bursting stars; Applaud ×2 then Nothing ×3 |
 | Mad Mew Mew | Undertale – optional (Switch) | split SOUL (A/D + ←/→), half-coloured circles, cat bullets, plus-shaped board; immune until she calms down, Talk, then spare or attack |
-| Lancer | Deltarune – Chapter 1 | bike wheelie charges, bike passes throwing spades; Warning/Compliment; leaves after 4 turns |
+| Lancer | Deltarune – Chapter 1 | bike wheelie charges, bike passes throwing spades, big spades bursting into fans; Warning/Compliment; leaves after 4 turns |
 | K. Round | Deltarune – Chapter 1 | stomps on your position, star kicks, star stomps, falling stars; heals with almond milk; Bow / Deep Bow until the crown falls |
 | King | Deltarune – Chapter 1 | scripted 15 turns: spade attack, swinging board, spade-tipped chains, spiked cage in a shrinking box, chained cage with heart marks; defense drops near the end |
 | Sweet Cap'n Cakes | Deltarune – Chapter 2 | bullets fired on the beat (trailing circles, speaker notes that follow your height, waves); Dance / DanceX until all three dance |
@@ -100,11 +100,11 @@ Flashing red areas are about to be hit. Sans' hits add KARMA, which drains HP ov
 | Rouxls Kaard | Deltarune – Chapter 2 | the house game (Take House / Distract), falling boxes squash the board, Thrash Machine part attacks |
 | Queen | Deltarune – Chapter 2 | stomps, exploding heads, lasers, Berdly's tornadoes, social media words, plug sparks on a sliding board, wine glass, ultimate pop-ups; acid shields (Toast), loosen Berdly's cable |
 | GIGA Queen | Deltarune – Chapter 2 | punching match on a plus-shaped board: telegraphed punches, kicks, pirouette, acid light cone (duck), walls with a gap, baseballs to punch back; punch with Z/X while she's open; 3 rounds, final huge baseball; TurboDodge, SELF-FIX |
-| Lanino & Elnina | Deltarune – Chapter 3 | forecast each turn, sun/moon vs. rain/snow from opposite sides that turn into hearts in the middle; ILoveTV, then choose a favourite who stays and gets stronger |
+| Lanino & Elnina | Deltarune – Chapter 3 | forecast each turn, sun/moon vs. rain/snow from opposite sides that turn into hearts in the middle, a downpour from above and suns rising in arcs; ILoveTV, then choose a favourite who stays and gets stronger |
 | Shuttah | Deltarune – Chapter 3 | drops that freeze on the photo flash, crossing drops, aimed diamonds; EasyPhoto / ToughPhoto timed viewfinder challenges, PowerPhoto, group photo ends it |
 | Tenna | Deltarune – Chapter 3 | SCORE to 1000 (ILoveTV, S-Action, Bet, grazing, minigames), All-Star Cast with dark zones, Smash Cut lightning, Rimshot stars, minigames, FINAL EPISODE and DEFEAT TENNA |
 | The Roaring Knight | Deltarune – Chapter 3 | 15-turn cycle: stars from a cone that turn red and burst (light beams show the shards), swords that shadow the SOUL and leave slashes (a breathing ring of swords in phase 2), box splitter (the board cracks open, fast/slow diamonds; the cut never kills), a tunnel of blades with a finisher, rotating slashes (1-2-2-3-3-4 lines…); below 80 % it charges and ROARS; HoldBreath |
-| Jackenstein | Deltarune – Chapter 4 | dark mazes with solid walls and a light radius: key and treasure for TP, exit, pumpkin chasing you once you hold the key; LightUp; Unleash ×3 to spare; bullet rain afterwards |
+| Jackenstein | Deltarune – Chapter 4 | dark mazes with solid walls and a light radius: key and treasure for TP, exit, pumpkin chasing you once you hold the key; LightUp; Unleash ×3 to spare; afterwards bullet rain, a shrinking ring of ghosts with one gap, the pumpkin chasing you |
 | Old Man Gerson | Deltarune – Chapter 4 | falling axes, boomerangs, combined attack (uses the project's own sprite and music) |
 | Sound of Justice | Deltarune – Chapter 4 | nine fixed attacks: green SOUL arrows from left/right/top (called out, later silent), then red SOUL hammer strikes on marked areas; can't be damaged, ends after the nine attacks or on OKHeal |
 | Titan | Deltarune – Chapter 4 | darkness and the SOUL's light (purify white bullets into TP), shield halves damage, Unleash/Brighten, swarm, centipedes, hands, big shots; heals at half HP, the old man joins, DualBuster, Susie's Idea |
