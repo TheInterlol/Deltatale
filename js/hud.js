@@ -195,6 +195,17 @@ function drawBossStatus(battle) {
 
   ctx.save();
   ctx.font = SMALL_FONT;
+  // a dark plate behind the status keeps it readable on bright arenas (Tenna's stage, GIGA Queen's city)
+  const extraText = boss.statusText ? boss.statusText(battle) : null;
+  let plateW = ctx.measureText(boss.name).width;
+  if (!boss.hideHp) {
+    plateW += 12 + barW;
+    if (!ut || boss.showMercy) plateW += 12 + ctx.measureText(`MERCY ${battle.mercy}%`).width;
+  }
+  if (extraText) plateW = Math.max(plateW, ctx.measureText(extraText).width);
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+  ctx.fillRect(x - 6, y - 15, plateW + 12, extraText ? 40 : 22);
+
   ctx.fillStyle = isSpareable(battle) ? '#ffe14d' : '#fff';
   ctx.fillText(boss.name, x, y);
 
@@ -209,12 +220,9 @@ function drawBossStatus(battle) {
       ctx.fillText(`MERCY ${battle.mercy}%`, barX + barW + 12, y);
     }
   }
-  if (boss.statusText) {
-    const extra = boss.statusText(battle);
-    if (extra) {
-      ctx.fillStyle = '#9fd8ff';
-      ctx.fillText(extra, x, y + 18);
-    }
+  if (extraText) {
+    ctx.fillStyle = '#9fd8ff';
+    ctx.fillText(extraText, x, y + 18);
   }
   ctx.restore();
 }

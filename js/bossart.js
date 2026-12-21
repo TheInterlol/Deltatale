@@ -46,6 +46,35 @@ function getBossMusic(boss) {
 const BOSS_SPRITE_MAX_H = 172;
 const BOSS_SPRITE_FOOT = 70;
 
+// The highest the visible part of a boss sprite may reach on screen.
+const BOSS_SPRITE_MIN_TOP = 4;
+const spriteTopPadCache = new WeakMap();
+
+// Number of fully transparent rows at the top of an image (0 if it can't be read, e.g. on file://).
+function spriteTopPad(image) {
+  if (spriteTopPadCache.has(image)) return spriteTopPadCache.get(image);
+  let pad = 0;
+  try {
+    const c = document.createElement('canvas');
+    c.width = image.naturalWidth;
+    c.height = image.naturalHeight;
+    const g = c.getContext('2d');
+    g.drawImage(image, 0, 0);
+    const data = g.getImageData(0, 0, c.width, c.height).data;
+    pad = c.height;
+    for (let i = 3; i < data.length; i += 4) {
+      if (data[i] > 0) {
+        pad = Math.floor((i - 3) / 4 / c.width);
+        break;
+      }
+    }
+  } catch (e) {
+    pad = 0;
+  }
+  spriteTopPadCache.set(image, pad);
+  return pad;
+}
+
 // opts: { hurt, heat } - how the boss reacts; { maxH } - fit into a smaller space (menus)
 function drawBossFigure(boss, x, y, t, opts = {}) {
   const art = getBossArt(boss.id);
@@ -61,15 +90,22 @@ function drawBossFigure(boss, x, y, t, opts = {}) {
     const w = frameW * scale;
     const h = frameH * scale;
     const foot = opts.maxH ? h / 2 : Math.min(BOSS_SPRITE_FOOT, h / 2 + 10);
+    let top = y + foot - h;
+    if (!opts.maxH) {
+      // tall sprites would poke out of the top of the screen: move them down just enough
+      // (measured on the idle sprite, so switching to the hurt sprite doesn't make it jump)
+      const visibleTop = top + spriteTopPad(art.image) * scale;
+      if (visibleTop < BOSS_SPRITE_MIN_TOP) top += BOSS_SPRITE_MIN_TOP - visibleTop;
+    }
     ctx.save();
     // pixel art stays crisp when enlarged; shrunk sprites are smoothed so no pixels drop out
     ctx.imageSmoothingEnabled = scale < 1;
-    ctx.drawImage(image, frame * frameW, 0, frameW, frameH, x - w / 2, y + foot - h, w, h);
+    ctx.drawImage(image, frame * frameW, 0, frameW, frameH, x - w / 2, top, w, h);
     if (opts.hurt > 0.15 && !useHurt) {
       // no hurt sprite: flash it white instead
       ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = 0.5;
-      ctx.drawImage(image, frame * frameW, 0, frameW, frameH, x - w / 2, y + foot - h, w, h);
+      ctx.drawImage(image, frame * frameW, 0, frameW, frameH, x - w / 2, top, w, h);
     }
     ctx.restore();
     return;
