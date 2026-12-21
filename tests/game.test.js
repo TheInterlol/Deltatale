@@ -220,6 +220,7 @@ test('battle: every attack of every boss runs to completion and returns to the m
           let maxBullets = 0;
           let frames = 0;
           while (b.phase === 'attack' && frames < 60 * 40) {
+            state.player.hp = 99999; // stays immortal even after hits that cut a share of max HP
             updateGame(frame);
             render();
             endInputFrame();
@@ -1729,10 +1730,10 @@ test('battle: DEFEND halves the damage of the next attack and grants TP', async 
       const before = state.player.hp;
       spawnBullet(state.player.x, state.player.y, 0, 0, 10);
       updateBullets(0);
-      return { phase: state.battle.phase, lost: before - state.player.hp, tp: state.battle.tp };
+      return { phase: state.battle.phase, lost: before - state.player.hp, tp: state.battle.tp, attack: state.battle.boss.attack };
     });
     assert.equal(result.phase, 'attack');
-    assert.equal(result.lost, Math.ceil(24 / 2));
+    assert.equal(result.lost, Math.ceil(result.attack / 2));
     assert.ok(result.tp >= 16);
   } finally {
     await close();

@@ -7,9 +7,13 @@ const Gerson = registerBoss({
     music: gersonMusic,
 
     // ---------- Battle ----------
-    player: { name: "SUSIE", maxHp: 120, power: 46 },
+    // Tuned on a recording of the original fight: Susie has 230 HP, his hits take about 6-26
+    // (16 on average) and an arrow about 8, so a careful player survives 25+ hits - and the
+    // attacks keep their pace instead of speeding up.
+    player: { name: "SUSIE", maxHp: 230, power: 46 },
+    fixedSpeed: true,
     maxHp: 400,
-    attack: 24,
+    attack: 16,
     defense: 4,
     gold: 120,
     check: "A legendary hero and an old turtle. The Hammer of Justice still rings.",
@@ -50,14 +54,26 @@ const Gerson = registerBoss({
         {
             name: "Spear arrows (green SOUL)",
             soul: "green",
-            box: { w: 84, h: 84 },
+            // as in the original: a roomy board, one slow arrow at a time from any side, a
+            // little quicker in later turns, and yellow arrows that swing around only from turn 4
+            box: { w: 126, h: 126 },
             start(run) {
-                run.data.pace = 1.05 + Math.min(0.4, (run.battle ? run.battle.turn : 0) * 0.05);
-                run.data.script = makeSpearScript(1 + Math.floor((run.battle ? run.battle.turn : 0) / 3), run.data.pace);
+                const turn = run.battle ? run.battle.turn : run.level * 3;
+                run.data.script = gersonArrowScript(turn);
                 run.data.next = 0;
                 run.data.clock = 0;
             },
-            update: (run, dt) => UNDYNE_ATTACKS.green.update(run, dt)
+            update(run, dt) {
+                run.data.clock += dt;
+                const script = run.data.script;
+                while (run.data.next < script.length && run.data.clock >= script[run.data.next].wait) {
+                    const step = script[run.data.next];
+                    run.data.clock -= step.wait;
+                    undyneSpear(step.side, step.speed, step.reverse).damage = 8;
+                    run.data.next++;
+                }
+                if (run.data.next >= script.length && !state.bullets.some(b => b.kind === "arrow")) run.done = true;
+            }
         },
         {
             name: "Shell spin",
@@ -255,3 +271,24 @@ Gerson.drawBackdrop = () => {
     ctx.restore();
     return true;
 };
+
+// Gerson's green-SOUL arrows, measured on the original: about 125 px/s, one every ~0.55 s
+// (0.45 s later on), never the same side many times in a row.
+function gersonArrowScript(turn) {
+    const later = turn >= 6;
+    const count = 11 + Math.min(4, Math.floor(turn / 2));
+    const list = [];
+    let last = null;
+    for (let i = 0; i < count; i++) {
+        let side = pick(CLOCKWISE);
+        if (side === last && chance(0.6)) side = CLOCKWISE[(CLOCKWISE.indexOf(side) + randInt(1, 3)) % 4];
+        last = side;
+        list.push({
+            wait: i === 0 ? 0.4 : (later ? 0.45 : 0.55),
+            side,
+            speed: later ? 140 : 125,
+            reverse: turn >= 3 && chance(later ? 0.25 : 0.15)
+        });
+    }
+    return list;
+}
