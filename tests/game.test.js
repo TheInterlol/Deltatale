@@ -1796,6 +1796,41 @@ test('dying in the middle of an attack and retrying leaves none of its overlays 
   }
 });
 
+test('green SOUL: an arrow that reaches the SOUL is used up, even right after a hit', async () => {
+  const { page, errors, close } = await openGame();
+  try {
+    for (const id of ['gerson', 'undyne']) {
+      await startMode(page, 'battle', id);
+      const passed = await page.evaluate(() => {
+        const b = state.battle;
+        b.phase = 'menu';
+        startEnemyTalk(b);
+        b.nextAttack = b.boss.attacks.find(a => a.soul === 'green');
+        startAttack(b);
+        state.player.maxHp = state.player.hp = 99999;
+        let passed = 0;
+        for (let f = 0; f < 60 * 20 && b.phase === 'attack'; f++) {
+          for (const a of state.bullets) {
+            if (a.kind !== 'arrow' || a.past) continue;
+            const dx = a.x - state.player.x;
+            const dy = a.y - state.player.y;
+            const d = Math.hypot(dx, dy);
+            if (d > 10 && d < 40 && dx * a.vx + dy * a.vy > 0) { a.past = true; passed++; }
+          }
+          state.player.shield = 'up';
+          updateGame(1 / 60);
+          endInputFrame();
+        }
+        return passed;
+      });
+      assert.equal(passed, 0, `${id}: arrows flew through the SOUL`);
+    }
+    assert.deepEqual(errors, []);
+  } finally {
+    await close();
+  }
+});
+
 test('switching away from Gerson stops his music', async () => {
   const { page, close } = await openGame();
   try {

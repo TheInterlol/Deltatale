@@ -215,6 +215,10 @@ function updateBullets(dt) {
         handleLethalHit();
         return;
       }
+    } else if (dist < p.r && b.dir && p.mode === 'green') {
+      // a green-SOUL arrow that reaches the SOUL is used up even during the invincibility
+      // after a hit - it never flies on through the heart to the other side
+      b.dead = true;
     } else if (graze && dist < p.r + GRAZE_DISTANCE && dist >= p.r && p.hurtCooldown <= 0) {
       grazeBullet(battle, b, dt);
     }
