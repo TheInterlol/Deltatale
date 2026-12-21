@@ -1766,6 +1766,36 @@ test('survival: dying saves the best time under the original localStorage key', 
   }
 });
 
+test('dying in the middle of an attack and retrying leaves none of its overlays behind', async () => {
+  const { page, errors, close } = await openGame();
+  try {
+    for (const [id, attackName] of [['tenna', 'All-Star Cast'], ['queen', 'Wine']]) {
+      await startMode(page, 'battle', id);
+      await page.evaluate(name => {
+        const b = state.battle;
+        b.phase = 'menu';
+        startEnemyTalk(b);
+        b.nextAttack = b.boss.attacks.find(a => a.name === name);
+        startAttack(b);
+      }, attackName);
+      await step(page, 2);
+      await page.evaluate(() => {
+        state.player.hp = 1;
+        state.player.hurtCooldown = 0;
+        spawnBullet(state.player.x, state.player.y, 0, 0, 10);
+      });
+      await step(page, 1);
+      assert.equal(await page.evaluate(() => state.battle.phase), 'gameover', id);
+      await press(page, 'z');
+      const left = await page.evaluate(() => ({ dark: state.tennaDark, wine: state.wineLevel }));
+      assert.deepEqual(left, { dark: null, wine: null }, id);
+    }
+    assert.deepEqual(errors, []);
+  } finally {
+    await close();
+  }
+});
+
 test('switching away from Gerson stops his music', async () => {
   const { page, close } = await openGame();
   try {

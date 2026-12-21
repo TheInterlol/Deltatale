@@ -42,6 +42,10 @@ function resetGame() {
   state.shots = [];
   state.battle = null;
   state.survival = null;
+  // overlays an attack sets up and only clears in its end() - an attack cut short by a
+  // GAME OVER, retry or quitting never reaches end(), so they are cleared here too
+  state.tennaDark = null;
+  state.wineLevel = null;
 
   state.gameMode = selection.mode === 'survival' ? 'survival' : 'battle';
   state.currentBoss = getBoss(selection.boss) || getBoss('toriel') || Object.values(BOSSES)[0];
