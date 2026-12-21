@@ -48,6 +48,27 @@ const TrainingDummy = registerBoss({
       update(run) {
         every(run, 'shot', 0.4 / run.speed, () => spawnDummy(run.speed));
       }
+    },
+    {
+      // a lesson for later fights: blue (cyan) attacks only hurt you while you move,
+      // orange ones only while you stand still - each sweep is announced first
+      name: 'Blue and orange',
+      duration: 7,
+      start(run) {
+        run.data.events = [];
+        const sweeps = ['cyan', 'cyan', 'orange', 'orange', 'cyan', 'orange'];
+        sweeps.forEach((color, i) => {
+          const t = 0.4 + i * 1.05;
+          run.data.events.push([t, () => {
+            const c = arenaCenter();
+            addPopup(color === 'cyan' ? 'STAND STILL' : 'KEEP MOVING', c.x, arena.y - 12, color === 'cyan' ? '#7fd4ff' : '#ffa040');
+          }]);
+          run.data.events.push([t + 0.6, () => spawn({ kind: 'sweep', x: arena.x + arena.w / 2, y: arena.y + arena.h / 2, hw: arena.w / 2, hh: arena.h / 2, color, activeFor: 0.22, noCull: true, fromLeft: i % 2 === 0 })]);
+        });
+      },
+      update(run) {
+        timeline(run, run.data.events);
+      }
     }
   ],
 

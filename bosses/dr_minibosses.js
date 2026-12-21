@@ -332,7 +332,8 @@ const LaninoElnina = registerBoss({
     const f = battle.flags;
     f.forecast = pick(['sunny', 'rainy']);
     if (battle.turn === 2 && !f.choice && f.tv > 0) f.asking = true;
-    return this.attacks[0];
+    // the main forecast every other turn, in between a downpour or a sunrise
+    return this.attacks[[0, 1, 0, 2][battle.turn % 4]];
   },
 
   onTurnEnd(battle) {
@@ -366,23 +367,71 @@ const LaninoElnina = registerBoss({
             spawn({ kind: 'leRain', x: arena.x + arena.w + 10, y, vx: -130, r: 5, maxLife: 4, minLife: 1, color: '#7fd4ff', side: 'right', snow: f.forecast === 'sunny' });
           }, 0.4);
         }
-        // where sun and rain meet they turn into hearts (before a choice is made)
-        if (!f.choice) {
-          for (const a of state.bullets) {
-            if (a.side !== 'left' || a.dead) continue;
-            for (const b of state.bullets) {
-              if (b.side !== 'right' || b.dead) continue;
-              if (Math.abs(a.x - b.x) < 12 && Math.abs(a.y - b.y) < 12) {
-                a.dead = b.dead = true;
-                spawn({ kind: 'suit', suit: 'heart', x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, vy: -30, r: 6, harmless: true, color: '#ff7ab8', faceVelocity: false, maxLife: 1 });
-              }
-            }
-          }
+        leMergeIntoHearts(f);
+      }
+    },
+    {
+      // Elnina's rain (or snow) pours from the sky while Lanino's suns (or moons) roll in low
+      name: 'Downpour',
+      duration: 6.5,
+      update(run) {
+        const f = run.battle ? run.battle.flags : { choice: null };
+        const rate = name => (f.choice === name ? 0.7 : 1) * (f.choice && f.choice !== name ? 2 : 1);
+        if (f.choice !== 'Lanino') {
+          every(run, 'rain', 0.3 * rate('Elnina'), () => {
+            spawn({ kind: 'leRain', x: rand(arena.x + 8, arena.x + arena.w - 8), y: arena.y - 10, vx: rand(-15, 15), vy: 150, r: 5, maxLife: 4, minLife: 1, color: '#7fd4ff', side: 'right', snow: f.forecast === 'sunny' });
+          }, 0.2);
         }
+        if (f.choice !== 'Elnina') {
+          every(run, 'sun', 0.9 * rate('Lanino'), () => {
+            const y = arena.y + arena.h - rand(10, 40);
+            spawn({ kind: 'leSun', x: arena.x - 10, y, vx: 110, r: 7, maxLife: 4, minLife: 1, color: '#ffd35e', side: 'left', moon: f.forecast !== 'sunny' });
+          }, 0.5);
+        }
+        leMergeIntoHearts(f);
+      }
+    },
+    {
+      // the sun (or moon) rises in arcs from below; snow (or rain) drifts down in waves
+      name: 'Sunrise',
+      duration: 6.5,
+      update(run) {
+        const f = run.battle ? run.battle.flags : { choice: null };
+        const rate = name => (f.choice === name ? 0.7 : 1) * (f.choice && f.choice !== name ? 2 : 1);
+        if (f.choice !== 'Elnina') {
+          every(run, 'sun', 0.6 * rate('Lanino'), () => {
+            const fromLeft = run.data.left = !run.data.left;
+            spawn({ kind: 'leSun', x: fromLeft ? arena.x + 10 : arena.x + arena.w - 10, y: arena.y + arena.h + 10, vx: (fromLeft ? 1 : -1) * rand(40, 80), vy: -rand(190, 230), ay: 160, r: 7, maxLife: 3, minLife: 1, color: '#ffd35e', side: 'left', moon: f.forecast !== 'sunny',
+              update(b, dt) { b.vy += b.ay * dt; b.x += b.vx * dt; b.y += b.vy * dt; } });
+          }, 0.3);
+        }
+        if (f.choice !== 'Lanino') {
+          every(run, 'snow', 0.45 * rate('Elnina'), () => {
+            const x = rand(arena.x + 15, arena.x + arena.w - 15);
+            spawn({ kind: 'leRain', x, y: arena.y - 10, vy: 90, r: 5, maxLife: 4, minLife: 1, color: '#7fd4ff', side: 'right', snow: f.forecast === 'sunny', baseX: x,
+              update(b, dt) { b.y += b.vy * dt; b.x = b.baseX + Math.sin(b.life * 3) * 16; } });
+          }, 0.4);
+        }
+        leMergeIntoHearts(f);
       }
     }
   ]
 });
+
+// Where Lanino's and Elnina's bullets meet they turn into harmless hearts (before a choice is made).
+function leMergeIntoHearts(f) {
+  if (f.choice) return;
+  for (const a of state.bullets) {
+    if (a.side !== 'left' || a.dead) continue;
+    for (const b of state.bullets) {
+      if (b.side !== 'right' || b.dead) continue;
+      if (Math.abs(a.x - b.x) < 12 && Math.abs(a.y - b.y) < 12) {
+        a.dead = b.dead = true;
+        spawn({ kind: 'suit', suit: 'heart', x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, vy: -30, r: 6, harmless: true, color: '#ff7ab8', faceVelocity: false, maxLife: 1 });
+      }
+    }
+  }
+}
 
 function leTv(battle, n) {
   battle.flags.tv += n;
@@ -624,7 +673,11 @@ const Jackenstein = registerBoss({
 
   chooseAttack(battle) {
     const f = battle.flags;
-    if (f.maze >= JACK_MAZES.length) return JACK_RAIN;
+    // after the mazes: bullet rain, ghosts closing in and the pumpkin chasing you, in turn
+    if (f.maze >= JACK_MAZES.length) {
+      f.after = (f.after || 0) + 1;
+      return [JACK_RAIN, JACK_GHOSTS, JACK_CHASE][(f.after - 1) % 3];
+    }
     return { ...JACK_MAZE, maze: JACK_MAZES[f.maze++], name: `Maze ${f.maze}` };
   },
 
@@ -721,7 +774,51 @@ const JACK_RAIN = {
   }
 };
 
-Jackenstein.attacks = [JACK_MAZE, JACK_RAIN];
+// ghosts drift in from every side in a ring that shrinks towards the middle, then scatter
+const JACK_GHOSTS = {
+  name: 'Ghost ring', duration: 6.5,
+  box: { w: 200, h: 170 },
+  update(run) {
+    every(run, 'ring', 1.6, () => {
+      const c = arenaCenter();
+      const count = 10;
+      const off = rand(0, Math.PI * 2);
+      const gap = randInt(0, count - 1);
+      for (let i = 0; i < count; i++) {
+        if (i === gap) continue;  // one ghost is missing: the way out
+        const a = off + (Math.PI * 2 * i) / count;
+        spawn({ kind: 'jackGhost', x: c.x + Math.cos(a) * 150, y: c.y + Math.sin(a) * 150, r: 5, noCull: true, maxLife: 3.2, angle0: a,
+          update(b) {
+            const radius = 150 - b.life * 70;
+            const turn = b.angle0 + b.life * 0.5;
+            b.x = c.x + Math.cos(turn) * radius;
+            b.y = c.y + Math.sin(turn) * radius;
+          } });
+      }
+    }, 0.2);
+  }
+};
+
+// the pumpkin face chases the SOUL while pumpkins fall - keep running
+const JACK_CHASE = {
+  name: 'Pumpkin chase', duration: 6.5,
+  box: { w: 240, h: 170 },
+  start(run) {
+    addPopup('YOUR TAKING TOO LONG', arena.x + arena.w / 2, arena.y - 10, '#ff9a1a');
+    spawn({ kind: 'jackFace', x: arena.x + arena.w - 20, y: arena.y + 20, r: 12, noCull: true, clip: false, warn: 0.8,
+      update(b, dt) {
+        if (b.life < b.warn) return;
+        const v = aimAt(b.x, b.y, 85);
+        b.x += v.vx * dt;
+        b.y += v.vy * dt;
+      } });
+  },
+  update(run) {
+    every(run, 'drop', 0.4, () => spawn({ kind: 'pumpkin', x: rand(arena.x, arena.x + arena.w), y: arena.y - 8, vy: 140, r: 7, maxLife: 3, color: '#ff9a1a' }), 0.6);
+  }
+};
+
+Jackenstein.attacks = [JACK_MAZE, JACK_RAIN, JACK_GHOSTS, JACK_CHASE];
 
 BULLET_DRAWERS.wall = b => {
   ctx.fillStyle = '#000';

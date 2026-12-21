@@ -89,9 +89,65 @@ const Doggo = registerBoss({
           if (chance(0.05)) spawn({ kind: 'normal', x: arena.x, y: arena.y + arena.h, vx: 140, vy: -220, ay: 300, r: 5, maxLife: 3, noCull: true });
         }, 0.4);
       }
+    },
+    {
+      // a squirrel dashes through your row (move out of the way!)... and Doggo slashes at it
+      // a moment later (now stand still)
+      name: 'Squirrel!',
+      duration: 6,
+      update(run) {
+        every(run, 'squirrel', 1.6, () => {
+          const fromLeft = chance(0.5);
+          const y = Math.max(arena.y + 10, Math.min(arena.y + arena.h - 10, state.player.y));
+          sfx.warn();
+          spawn({ kind: 'squirrel', x: fromLeft ? arena.x - 12 : arena.x + arena.w + 12, y, vx: fromLeft ? 260 : -260, r: 7, warn: 0.4, maxLife: 3, minLife: 1.2,
+            update(b, dt) { if (b.life >= b.warn) b.x += b.vx * dt; } });
+          run.data.slashAt = run.t + 1.15;
+        }, 0.3);
+        if (run.data.slashAt && run.t >= run.data.slashAt) {
+          run.data.slashAt = null;
+          spawn({ kind: 'sweep', x: arena.x + arena.w / 2, y: arena.y + arena.h / 2, hw: arena.w / 2, hh: arena.h / 2, color: 'cyan', activeFor: 0.22, noCull: true, fromLeft: chance(0.5), damage: 4 });
+        }
+      }
+    },
+    {
+      // Doggo's squeaky toy bounces around the board while he swings at anything that moves
+      name: 'Squeaky ball',
+      duration: 6,
+      start(run) {
+        const c = arenaCenter();
+        const a = rand(0.4, 1.1) + (chance(0.5) ? Math.PI : 0);
+        spawn({ kind: 'normal', x: c.x, y: arena.y + 14, vx: Math.cos(a) * 115, vy: Math.abs(Math.sin(a)) * 115, r: 7, noCull: true, maxLife: 7,
+          update(b, dt) {
+            b.x += b.vx * dt;
+            b.y += b.vy * dt;
+            if (b.x < arena.x + b.r || b.x > arena.x + arena.w - b.r) { b.vx *= -1; b.x = Math.max(arena.x + b.r, Math.min(arena.x + arena.w - b.r, b.x)); sfx.text(); }
+            if (b.y < arena.y + b.r || b.y > arena.y + arena.h - b.r) { b.vy *= -1; b.y = Math.max(arena.y + b.r, Math.min(arena.y + arena.h - b.r, b.y)); sfx.text(); }
+          } });
+      },
+      update(run) {
+        every(run, 'sweep', 1.5, () => {
+          spawn({ kind: 'sweep', x: arena.x + arena.w / 2, y: arena.y + arena.h / 2, hw: arena.w / 2, hh: arena.h / 2, color: 'cyan', activeFor: 0.22, noCull: true, fromLeft: chance(0.5), damage: 4 });
+        }, 1.2);
+      }
     }
   ]
 });
+
+BULLET_DRAWERS.squirrel = (b, fill) => {
+  ctx.save();
+  ctx.translate(b.x, b.y);
+  if (b.vx < 0) ctx.scale(-1, 1);
+  if (b.life < (b.warn || 0)) ctx.globalAlpha *= 0.4 + 0.4 * Math.sin(b.life * 40);
+  ctx.fillStyle = fill;
+  fillCircle(0, 1, 6);             // body
+  fillCircle(6, -3, 4);            // head
+  ctx.fillRect(7, -9, 2, 4);       // ear
+  ctx.beginPath();                 // bushy tail
+  ctx.arc(-7, -5, 6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+};
 
 // ---------------------------------------------------------------- Dogamy & Dogaressa
 // Reference: two axes rise and swing down in opposite directions, making a heart; Dogamy
@@ -324,6 +380,27 @@ const GreaterDog = registerBoss({
             spawn({ kind: 'normal', x: d.x, y: d.y - 10, vx: v.vx, vy: v.vy, r: 5, maxLife: 3 });
           }, 0);
         }
+      }
+    },
+    {
+      // the dog is too excited: it leaps across the board, low hops and high arcs
+      name: 'Excited jumps',
+      duration: 6,
+      update(run) {
+        every(run, 'jump', 1.2, () => {
+          const fromLeft = run.data.left = !run.data.left;
+          const floor = arena.y + arena.h - 10;
+          const height = chance(0.5) ? rand(30, 50) : rand(arena.h - 50, arena.h - 30);
+          const time = 1.1;
+          sfx.warn();
+          spawn({ kind: 'dog', x: fromLeft ? arena.x - 16 : arena.x + arena.w + 16, y: floor, hw: 12, hh: 8, noCull: true, maxLife: time + 0.1,
+            startX: fromLeft ? arena.x - 16 : arena.x + arena.w + 16, dir: fromLeft ? 1 : -1,
+            update(b) {
+              const k = Math.min(1, b.life / time);
+              b.x = b.startX + b.dir * (arena.w + 32) * k;
+              b.y = floor - height * 4 * k * (1 - k);
+            } });
+        }, 0.3);
       }
     }
   ]

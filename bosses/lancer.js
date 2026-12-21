@@ -115,6 +115,30 @@ const Lancer = registerBoss({
       update(run) {
         timeline(run, run.data.events);
       }
+    },
+    {
+      // Lancer drops big spades that burst into a fan of little ones halfway down
+      name: 'Spade drop',
+      duration: 6,
+      line: 'Behold! My spades of doom!',
+      update(run) {
+        every(run, 'big', 1.1, () => {
+          const x = rand(arena.x + 20, arena.x + arena.w - 20);
+          const burstY = arena.y + rand(30, 60);
+          spawn({ kind: 'suit', suit: 'spade', x, y: arena.y - 16, vy: 150, r: 11, color: '#b9a6ff', maxLife: 2, noCull: true, faceVelocity: false,
+            update(b, dt) {
+              b.y += b.vy * dt;
+              if (b.y >= burstY && !b.dead) {
+                b.dead = true;
+                sfx.warn();
+                for (let i = 0; i < 5; i++) {
+                  const a = Math.PI / 2 + (i - 2) * 0.42;
+                  spawn({ kind: 'suit', suit: 'spade', x: b.x, y: b.y, vx: Math.cos(a) * 130, vy: Math.sin(a) * 130, r: 5, color: '#b9a6ff', maxLife: 3, faceVelocity: true });
+                }
+              }
+            } });
+        }, 0.3);
+      }
     }
   ]
 });
